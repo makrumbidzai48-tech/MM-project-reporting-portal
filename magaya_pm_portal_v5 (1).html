@@ -1,0 +1,905 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-sans)}
+.portal{padding:1.5rem 0}
+.brand-bar{display:flex;align-items:center;gap:14px;padding-bottom:1.25rem;border-bottom:2px solid #C9A832;margin-bottom:1.25rem}
+.brand-logo{width:44px;height:44px;background:#1A1A1A;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.brand-text h1{font-size:16px;font-weight:500;color:var(--color-text-primary)}
+.brand-text p{font-size:11px;color:var(--color-text-secondary);margin-top:1px}
+.week-badge{margin-left:auto;background:#1A1A1A;color:#C9A832;font-size:11px;font-weight:500;padding:4px 12px;border-radius:20px;white-space:nowrap}
+
+/* Steps */
+.steps-bar{display:flex;align-items:center;gap:0;margin-bottom:1.5rem;overflow-x:auto}
+.step-item{display:flex;align-items:center;flex-shrink:0}
+.step-circle{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;border:1.5px solid var(--color-border-secondary);color:var(--color-text-secondary);background:var(--color-background-secondary);flex-shrink:0;transition:all .2s}
+.step-circle.active{background:#1A1A1A;color:#C9A832;border-color:#1A1A1A}
+.step-circle.done{background:#C9A832;color:#1A1A1A;border-color:#C9A832}
+.step-label{font-size:11px;color:var(--color-text-secondary);margin:0 6px;white-space:nowrap}
+.step-label.active{color:var(--color-text-primary);font-weight:500}
+.step-connector{flex:1;min-width:16px;height:1.5px;background:var(--color-border-tertiary)}
+.step-connector.done{background:#C9A832}
+
+/* Cards & fields */
+.section-label{font-size:11px;font-weight:500;color:#C9A832;letter-spacing:.08em;text-transform:uppercase;margin-bottom:10px;border-left:3px solid #C9A832;padding-left:8px}
+.card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:1rem 1.25rem;margin-bottom:1rem}
+.field{display:flex;flex-direction:column;gap:5px;margin-bottom:10px}
+.field:last-child{margin-bottom:0}
+.field label{font-size:12px;color:var(--color-text-secondary);font-weight:500}
+.field input,.field select,.field textarea{width:100%;padding:8px 10px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);font-size:13px;font-family:var(--font-sans);background:var(--color-background-primary);color:var(--color-text-primary)}
+.field textarea{resize:vertical;min-height:66px}
+.field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:#C9A832;box-shadow:0 0 0 2px rgba(201,168,50,.15)}
+.autofill-badge{font-size:10px;color:#C9A832;margin-left:4px}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.field-row.three{grid-template-columns:1fr 1fr 1fr}
+
+/* Meta pills */
+.meta-pills{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.meta-pill{display:inline-flex;align-items:center;gap:5px;background:var(--color-background-secondary);border:0.5px solid var(--color-border-tertiary);border-radius:20px;padding:3px 10px;font-size:11px;color:var(--color-text-secondary)}
+.meta-pill span{color:var(--color-text-primary);font-weight:500}
+
+/* Project card tabs */
+.proj-card{border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);margin-bottom:12px;overflow:hidden}
+.proj-hdr{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--color-background-secondary);cursor:pointer;user-select:none}
+.proj-hdr:hover{background:var(--color-background-primary)}
+.proj-hdr-id{font-size:11px;color:#C9A832;font-weight:700;min-width:72px}
+.proj-hdr-name{font-size:13px;font-weight:500;color:var(--color-text-primary);flex:1}
+.proj-status-pill{font-size:10px;font-weight:600;padding:2px 8px;border-radius:20px}
+.proj-pct-pill{font-size:11px;font-weight:700;color:#C9A832;min-width:36px;text-align:right}
+.chevron{font-size:14px;color:var(--color-text-tertiary);transition:transform .2s;margin-left:6px}
+.chevron.open{transform:rotate(180deg)}
+.proj-body{display:none;border-top:0.5px solid var(--color-border-tertiary)}
+.proj-body.open{display:block}
+
+/* Sub tabs */
+.sub-tabs{display:flex;background:var(--color-background-secondary);border-bottom:0.5px solid var(--color-border-tertiary)}
+.sub-tab{padding:9px 16px;font-size:12px;font-weight:500;color:var(--color-text-secondary);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;transition:all .15s;white-space:nowrap}
+.sub-tab.active{color:#C9A832;border-bottom-color:#C9A832;background:var(--color-background-primary)}
+.sub-panel{display:none;padding:14px 16px}
+.sub-panel.vis{display:block}
+
+/* Status & risk buttons */
+.status-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:12px}
+.st-btn{padding:8px 4px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);text-align:center;cursor:pointer;font-size:11px;font-weight:500;background:var(--color-background-secondary);color:var(--color-text-secondary);transition:all .15s}
+.st-btn.s-plan.on{background:#E6F1FB;color:#0C447C;border-color:#378ADD}
+.st-btn.s-prog.on{background:#FAEEDA;color:#633806;border-color:#EF9F27}
+.st-btn.s-done.on{background:#EAF3DE;color:#27500A;border-color:#639922}
+.st-btn.s-hold.on{background:#FCEBEB;color:#791F1F;border-color:#E24B4A}
+.pct-row{display:flex;align-items:center;gap:10px}
+.pct-lbl{font-size:13px;font-weight:600;min-width:36px;text-align:right;color:var(--color-text-primary)}
+.pct-bar-wrap{flex:1;height:6px;background:var(--color-background-secondary);border-radius:99px;overflow:hidden;margin-top:6px}
+.pct-bar{height:100%;background:#C9A832;border-radius:99px;transition:width .2s}
+.risk-row{display:flex;gap:6px;margin-top:6px}
+.rk-btn{flex:1;padding:7px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);text-align:center;cursor:pointer;font-size:11px;font-weight:500;background:var(--color-background-secondary);color:var(--color-text-secondary);transition:all .15s}
+.rk-btn.rk-lo.on{background:#EAF3DE;color:#27500A;border-color:#639922}
+.rk-btn.rk-md.on{background:#FAEEDA;color:#633806;border-color:#EF9F27}
+.rk-btn.rk-hi.on{background:#FCEBEB;color:#791F1F;border-color:#E24B4A}
+
+/* Scope & challenge items */
+.dev-item{background:var(--color-background-secondary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);padding:10px;margin-bottom:8px;position:relative}
+.rm-btn{position:absolute;top:6px;right:6px;background:none;border:none;cursor:pointer;color:var(--color-text-tertiary);font-size:16px;line-height:1;padding:2px 5px}
+.rm-btn:hover{color:#A32D2D}
+.add-row-btn{width:100%;padding:8px;border:0.5px dashed var(--color-border-secondary);border-radius:var(--border-radius-md);font-size:12px;font-weight:500;cursor:pointer;background:transparent;color:var(--color-text-secondary);margin-top:4px}
+.add-row-btn:hover{border-color:#C9A832;color:#C9A832}
+.sev-row{display:flex;gap:5px;margin-top:4px}
+.sv-btn{flex:1;padding:5px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);text-align:center;cursor:pointer;font-size:11px;font-weight:500;background:var(--color-background-primary);color:var(--color-text-secondary);transition:all .15s}
+.sv-btn.sv-lo.on{background:#EAF3DE;color:#27500A;border-color:#639922}
+.sv-btn.sv-md.on{background:#FAEEDA;color:#633806;border-color:#EF9F27}
+.sv-btn.sv-hi.on{background:#FCEBEB;color:#791F1F;border-color:#E24B4A}
+
+/* Budget calc */
+.calc-strip{display:none;flex-wrap:wrap;gap:6px;margin-top:8px}
+.calc-pill{display:inline-flex;align-items:center;gap:5px;background:var(--color-background-secondary);border:0.5px solid var(--color-border-tertiary);border-radius:20px;padding:3px 10px;font-size:11px;color:var(--color-text-secondary)}
+.calc-pill span{font-weight:600}
+
+/* Remove btn for project card */
+.rm-proj-btn{background:none;border:none;color:var(--color-text-tertiary);cursor:pointer;font-size:18px;padding:2px 6px;line-height:1}
+.rm-proj-btn:hover{color:#A32D2D}
+
+/* Summary & nav */
+.summary-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:1rem}
+.sum-card{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:10px 12px}
+.sum-card .sl{font-size:11px;color:var(--color-text-secondary);margin-bottom:3px}
+.sum-card .sv{font-size:14px;font-weight:500;color:var(--color-text-primary)}
+.sum-card .sv.gold{color:#C9A832}
+
+.preview-scroll{max-height:420px;overflow-y:auto;background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:1rem;font-size:13px;line-height:1.6;margin-bottom:1rem}
+.rp-proj{margin-bottom:14px;border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);overflow:hidden}
+.rp-proj-hdr{background:#1A1A1A;color:#C9A832;padding:8px 12px;display:flex;align-items:center;gap:10px}
+.rp-proj-hdr .ri{font-size:11px;font-weight:700}
+.rp-proj-hdr .rn{font-size:13px;font-weight:500;color:#fff;flex:1}
+.rp-sec-hdr{font-size:10px;font-weight:600;color:#C9A832;letter-spacing:.07em;text-transform:uppercase;padding:5px 12px;background:var(--color-background-secondary);border-top:0.5px solid var(--color-border-tertiary)}
+.rp-sec-body{padding:8px 12px;background:var(--color-background-primary)}
+.rp-row{display:flex;justify-content:space-between;padding:3px 0;font-size:12px;border-bottom:0.5px solid var(--color-border-tertiary)}
+.rp-row:last-child{border-bottom:none}
+.rp-row span:first-child{color:var(--color-text-secondary)}
+.rp-row span:last-child{font-weight:500;color:var(--color-text-primary)}
+.rp-note{font-size:12px;color:var(--color-text-secondary);margin-top:6px;padding:6px 8px;background:var(--color-background-secondary);border-radius:4px;border-left:2px solid #C9A832}
+.rp-item{background:var(--color-background-secondary);border-radius:4px;padding:6px 8px;margin-top:5px;font-size:12px}
+
+.nav-row{display:flex;gap:8px;margin-top:1rem}
+.btn-back{flex:1;padding:10px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);font-size:14px;font-weight:500;cursor:pointer;background:transparent;color:var(--color-text-secondary)}
+.btn-back:hover{background:var(--color-background-secondary)}
+.btn-next{flex:2;padding:10px;border:none;border-radius:var(--border-radius-md);font-size:14px;font-weight:500;cursor:pointer;background:#1A1A1A;color:#C9A832}
+.btn-next:hover{background:#2d2d2d}
+.btn-gold{width:100%;padding:12px;border:none;border-radius:var(--border-radius-md);font-size:14px;font-weight:500;cursor:pointer;background:#C9A832;color:#1A1A1A;margin-bottom:8px}
+.btn-gold:hover{background:#b8932a}
+.btn-outline{width:100%;padding:11px;border:0.5px solid #C9A832;border-radius:var(--border-radius-md);font-size:14px;font-weight:500;cursor:pointer;background:transparent;color:#C9A832;margin-bottom:8px}
+.btn-outline:hover{background:rgba(201,168,50,.07)}
+.badge{display:inline-block;padding:2px 8px;border-radius:12px;font-size:10px;font-weight:600}
+</style>
+
+<div class="portal">
+  <div class="brand-bar">
+    <div class="brand-logo">
+      <svg viewBox="0 0 36 36" fill="none" width="28" height="28">
+        <polygon points="4,30 18,6 32,30" fill="none" stroke="#C9A832" stroke-width="2.5"/>
+        <polygon points="4,30 13,14 22,30" fill="#C9A832" opacity="0.5"/>
+        <polygon points="14,30 24,14 34,30" fill="none" stroke="#C9A832" stroke-width="2"/>
+      </svg>
+    </div>
+    <div class="brand-text">
+      <h1>Magaya Mining — Project Manager Portal</h1>
+      <p>Multi-project weekly reporting</p>
+    </div>
+    <div class="week-badge" id="week-badge"></div>
+  </div>
+
+  <!-- Step progress bar -->
+  <div class="steps-bar" id="steps-bar"></div>
+
+  <!-- ── STEP 1: Report header ── -->
+  <div id="view-1">
+    <div class="section-label">Report details</div>
+    <div class="card">
+      <div class="field-row three">
+        <div class="field">
+          <label>Site</label>
+          <select id="hdr-site" onchange="onSiteChange()"><option value="">Select site...</option></select>
+        </div>
+        <div class="field">
+          <label>Project manager</label>
+          <input type="text" id="hdr-manager" placeholder="Your full name"/>
+        </div>
+        <div class="field">
+          <label>Reporting week ending</label>
+          <input type="date" id="hdr-date"/>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-label">Select projects for this report</div>
+    <div class="card">
+      <div class="field">
+        <label>Add project</label>
+        <select id="proj-select" onchange="addProject(this.value)">
+          <option value="">— select a project to add —</option>
+        </select>
+      </div>
+      <div id="selected-projects-list" style="margin-top:8px"></div>
+    </div>
+
+    <div class="nav-row">
+      <button class="btn-next" onclick="goStep(2)">Enter Project Details →</button>
+    </div>
+  </div>
+
+  <!-- ── STEP 2: Per-project data entry ── -->
+  <div id="view-2" style="display:none">
+    <div class="section-label">Enter details for each project</div>
+    <p style="font-size:13px;color:var(--color-text-secondary);margin-bottom:1rem">Fill in the Financials, Progress, Scope and Challenges tabs for each project below. Use the ▾ arrow to expand/collapse each project card.</p>
+    <div id="project-cards"></div>
+    <div class="nav-row">
+      <button class="btn-back" onclick="goStep(1)">← Back</button>
+      <button class="btn-next" onclick="goStep(3)">Review &amp; Generate Report →</button>
+    </div>
+  </div>
+
+  <!-- ── STEP 3: Review & download ── -->
+  <div id="view-3" style="display:none">
+    <div class="section-label">Portfolio summary</div>
+    <div class="summary-grid" id="portfolio-summary"></div>
+    <div class="preview-scroll" id="report-preview"></div>
+    <button class="btn-gold" onclick="exportPDF()">Download combined PDF report</button>
+    <button class="btn-outline" onclick="askNarrative()">Ask Claude to write executive narrative ↗</button>
+    <div class="nav-row"><button class="btn-back" onclick="goStep(2)">← Edit project details</button></div>
+  </div>
+</div>
+
+<script>
+const DB=[
+  {site:"Kwekwe",id:"AMAVENI PLANT",name:"AMAVENI PLANT",type:"Group",start:"",end:"",budget:9028405.34},
+  {site:"Amatola",id:"ATP0001",name:"CIL Jumbo Dump Setup",type:"Site",start:"",end:"",budget:222763.74},
+  {site:"Amatola",id:"ATP0002",name:"Elution Column 3 & 4",type:"Site",start:"",end:"",budget:115000},
+  {site:"Amatola",id:"ATP0003",name:"Chemical Dosing Plant",type:"Site",start:"",end:"",budget:45162.24},
+  {site:"Amatola",id:"ATP0004",name:"Elution Column 5 to 8",type:"Site",start:"",end:"",budget:363497.17},
+  {site:"Amatola",id:"ATP0005",name:"High Pressure Water Cleaning",type:"Site",start:"",end:"",budget:16973.10},
+  {site:"Amatola",id:"ATP0006",name:"RO Plant",type:"Site",start:"",end:"",budget:40520.70},
+  {site:"Amatola",id:"ATP0007",name:"Carbon Pulling & Acid Wash",type:"Site",start:"",end:"",budget:145158.30},
+  {site:"Amatola",id:"ATP0008",name:"CIP & Sands Ground Fencing",type:"Site",start:"",end:"",budget:19161.12},
+  {site:"Amatola",id:"ATP0009",name:"Elution Security Wall",type:"Site",start:"",end:"",budget:62770.40},
+  {site:"Amatola",id:"ATP0010",name:"TSF Completion to Final Penstock",type:"Site",start:"",end:"",budget:65412},
+  {site:"Amatola",id:"ATP0011",name:"Bulk Fuel Bay",type:"Site",start:"",end:"",budget:9900},
+  {site:"Amatola",id:"ATP0012",name:"Jetting Commissioning Modifications",type:"Site",start:"",end:"",budget:19123.34},
+  {site:"Amatola",id:"ATP0013",name:"Amatola Minor Mods",type:"Site",start:"",end:"",budget:14243.90},
+  {site:"Amatola",id:"ATP0014",name:"Outstanding & Spare Pumps",type:"Site",start:"",end:"",budget:77227.70},
+  {site:"Amatola",id:"ATP0015",name:"CIP Workshop, Sampling Lab & Offices",type:"Site",start:"",end:"",budget:75084},
+  {site:"Amatola",id:"ATP0016",name:"Vibro Discharge Scats",type:"Site",start:"",end:"",budget:12698},
+  {site:"Amatola",id:"ATP0017",name:"Vat Leach Tanks Phase 1",type:"Site",start:"01-08-25",end:"20-09-25",budget:81569.82},
+  {site:"Amatola",id:"ATP0018",name:"Pachuka Evaluation Project",type:"Site",start:"",end:"",budget:27445},
+  {site:"Amatola",id:"ATP0019",name:"TSF 2",type:"Site",start:"",end:"",budget:850000},
+  {site:"Amatola",id:"ATP0020",name:"Elution Scrubber System",type:"Site",start:"",end:"",budget:17885.75},
+  {site:"Amatola",id:"ATP0021",name:"CIL Workshop",type:"Site",start:"",end:"",budget:null},
+  {site:"Amatola",id:"ATP0022",name:"Sample Preparation Shed & Extraction System",type:"Site",start:"",end:"",budget:null},
+  {site:"Amatola",id:"ATP0023",name:"Office and New Sands Ground Fencing",type:"Site",start:"",end:"",budget:null},
+  {site:"Amatola",id:"ATP0024",name:"Amatola Container Offices Additions",type:"Site",start:"",end:"",budget:null},
+  {site:"Amatola",id:"ATP0025",name:"Drilling High Yield Boreholes",type:"Site",start:"23-02-26",end:"14-03-26",budget:131562},
+  {site:"Amatola",id:"ATP0026",name:"Sands Pre-screening R&D",type:"Site",start:"02-03-26",end:"07-04-26",budget:47363.08},
+  {site:"Amatola",id:"ATP0027",name:"Backup Generators",type:"Site",start:"12-02-26",end:"17-08-26",budget:121800},
+  {site:"Chanton",id:"CHA0001",name:"Chanton Round Mills",type:"Site",start:"",end:"",budget:null},
+  {site:"Commoner",id:"CMP0001",name:"Commoner Rejuvenation (Processing)",type:"Site",start:"",end:"",budget:null},
+  {site:"Commoner",id:"CMP0002",name:"Commoner Rejuvenation (Shared Services)",type:"Site",start:"",end:"",budget:null},
+  {site:"Commoner",id:"CMP0003",name:"Commoner Rejuvenation (Supply)",type:"Site",start:"",end:"",budget:null},
+  {site:"Commoner",id:"CMP0004",name:"Power Line Resuscitation Project",type:"Site",start:"04-02-26",end:"28-02-26",budget:15853.20},
+  {site:"Commoner",id:"CMP0005",name:"Commoner Jetting Phase 1",type:"Site",start:"23-02-26",end:"13-03-26",budget:9455.75},
+  {site:"Commoner",id:"CMP0006",name:"Staff Accommodation Renovations",type:"Site",start:"",end:"",budget:10948.71},
+  {site:"Fools",id:"FP0001",name:"Fools Plant Rehabilitation",type:"Group",start:"26-01-26",end:"",budget:null},
+  {site:"Shamva",id:"GP0001",name:"Kadoma Buying Site",type:"Site",start:"",end:"",budget:null},
+  {site:"Shamva",id:"GP0002",name:"Pengo Buying Site",type:"Site",start:"",end:"",budget:null},
+  {site:"Shamva",id:"GP0003",name:"Chandelier Milling Site Phase 1",type:"Site",start:"",end:"",budget:null},
+  {site:"Shamva",id:"GP0004",name:"Shamva Buying Site",type:"Site",start:"",end:"",budget:null},
+  {site:"Shamva",id:"GP0005",name:"Shamva Milling Site",type:"Site",start:"24-09-25",end:"09-11-25",budget:263484.18},
+  {site:"Shamva",id:"GP0006",name:"Shamva Additional Round Mills",type:"Site",start:"01-01-26",end:"06-03-26",budget:233950.57},
+  {site:"Kwekwe",id:"KP0001",name:"GNP Water Pipeline",type:"Site",start:"",end:"",budget:null},
+  {site:"Kwekwe",id:"KP0002",name:"Elution Columns",type:"Site",start:"",end:"",budget:null},
+  {site:"Kwekwe",id:"KP0003",name:"Chaka Project",type:"Site",start:"",end:"",budget:null},
+  {site:"Kwekwe",id:"KP0004",name:"Plant Upgrade 500tpd",type:"Site",start:"",end:"",budget:null},
+  {site:"Kwekwe",id:"KP0005",name:"Crushing",type:"Site",start:"",end:"",budget:null},
+  {site:"Kwekwe",id:"KP0006",name:"Chaka Security Project",type:"Site",start:"27-12-25",end:"17-01-26",budget:6590.10},
+  {site:"Kwekwe",id:"KP0007",name:"Commoner Ball Mill Transfer & Installation",type:"Site",start:"",end:"",budget:113633.15},
+  {site:"Pickstone",id:"PIC0001",name:"Elution Circuit Standardization",type:"Site",start:"10-01-26",end:"10-02-26",budget:null},
+  {site:"Pickstone",id:"PIC0002",name:"Tails Pump Relocation",type:"Site",start:"",end:"",budget:null},
+  {site:"Pickstone",id:"PIC0003",name:"Pickstone Jetting Bay",type:"Site",start:"01-11-25",end:"05-01-26",budget:475580.99},
+  {site:"Pickstone",id:"PIC0004",name:"Pickstone 2000TPD Plant Expansion",type:"Site",start:"23-03-26",end:"02-10-26",budget:null},
+  {site:"Pickstone",id:"PIC0005",name:"Masterpiece (Tiverton Dam Rehabilitation)",type:"Site",start:"08-12-25",end:"05-02-26",budget:249274},
+  {site:"Chandelier",id:"PMC0001",name:"Chanton Offices Relocation",type:"Site",start:"04-12-25",end:"26-12-25",budget:19000},
+  {site:"Chandelier",id:"PMC0002",name:"Pickstone Camp Relocation",type:"Site",start:"23-12-25",end:"15-02-26",budget:156679.35},
+  {site:"Chandelier",id:"PMC0003",name:"Crushing Plant Powerline and Substation",type:"Site",start:"26-01-26",end:"13-02-26",budget:44000},
+  {site:"Chandelier",id:"PMC0004",name:"Chandelier After Mill Sumps",type:"Site",start:"20-10-25",end:"14-11-25",budget:84500.70},
+  {site:"Walden",id:"WP0100",name:"Weighbridge 3",type:"Site",start:"",end:"",budget:69734.14},
+  {site:"Walden",id:"WP0123",name:"Group Carbon Regeneration Plant",type:"Site",start:"",end:"",budget:1199603.48},
+  {site:"Walden",id:"WP0124",name:"CIP BD Installation",type:"Site",start:"",end:"",budget:9500},
+  {site:"Walden",id:"WP0125",name:"Elution Sump",type:"Site",start:"",end:"",budget:5000},
+  {site:"Walden",id:"WP0126",name:"Slurry Transfer System",type:"Site",start:"",end:"",budget:26740.51},
+  {site:"Walden",id:"WP0127",name:"3rd 5 Tonne Line",type:"Site",start:"",end:"",budget:45572.27},
+  {site:"Walden",id:"WP0128",name:"Elution Roof",type:"Site",start:"",end:"",budget:4573.28},
+  {site:"Walden",id:"WP0129",name:"Plant Throughput Upgrade",type:"Site",start:"",end:"",budget:88200},
+  {site:"Walden",id:"WP0130",name:"Jetting Rehabilitation",type:"Site",start:"",end:"",budget:65000},
+  {site:"Walden",id:"WP0131",name:"Trommel Shupai",type:"Site",start:"",end:"",budget:30000},
+  {site:"Walden",id:"WP0132",name:"20T Ball Mill",type:"Site",start:"",end:"",budget:456838.59},
+  {site:"Walden",id:"WP0133",name:"Elution Perimeter Wall",type:"Site",start:"",end:"",budget:21229.50},
+  {site:"Walden",id:"WP0134",name:"Walden 2000TPD Plant Expansion",type:"Group",start:"19-03-26",end:"",budget:15728211.66},
+  {site:"Walden",id:"WP0135",name:"New Sands Ground Lighting Tower",type:"Site",start:"",end:"",budget:5699.10},
+  {site:"Walden",id:"WP0136",name:"Elution Extraction System",type:"Site",start:"19-02-26",end:"14-04-26",budget:79544.42},
+  {site:"Walden",id:"WP0137",name:"Cyclone Tower Platforms",type:"Site",start:"02-02-26",end:"30-04-26",budget:74539.31},
+];
+
+const sites=[...new Set(DB.map(p=>p.site))].sort();
+let selectedIds=[];
+let projState={};
+let currentStep=1;
+
+/* ── Init ──────────────────────────────────────────────────── */
+function init(){
+  document.getElementById('week-badge').textContent=getWk();
+  document.getElementById('hdr-date').value=new Date().toISOString().split('T')[0];
+  const siteEl=document.getElementById('hdr-site');
+  sites.forEach(s=>{const o=document.createElement('option');o.value=s;o.textContent=s;siteEl.appendChild(o);});
+  renderSteps();
+}
+function getWk(){const n=new Date(),j=new Date(n.getFullYear(),0,1);return`Week ${Math.ceil(((n-j)/86400000+j.getDay()+1)/7)}, ${n.getFullYear()}`;}
+function parseDate(s){if(!s)return'';const p=s.split('-');if(p.length!==3)return'';const y=p[2].length===2?'20'+p[2]:p[2];return`${y}-${p[1]}-${p[0]}`;}
+function fmtDate(s){return s&&s!==''?new Date(s).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}):'—';}
+function fmt(n){if(n===null||n===undefined||n==='')return'—';const v=parseFloat(n);if(isNaN(v))return'—';return'$'+v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});}
+function gv(id){const el=document.getElementById(id);return el?el.value:'';}
+function sBg(s){return{'Planning':'#E6F1FB','In Progress':'#FAEEDA','Complete':'#EAF3DE','On Hold':'#FCEBEB'}[s]||'#eee';}
+function sC(s){return{'Planning':'#0C447C','In Progress':'#633806','Complete':'#27500A','On Hold':'#791F1F'}[s]||'#555';}
+function rBg(r){return{'Low':'#EAF3DE','Medium':'#FAEEDA','High':'#FCEBEB'}[r]||'#eee';}
+function rC(r){return{'Low':'#27500A','Medium':'#633806','High':'#791F1F'}[r]||'#555';}
+
+/* ── Step progress bar ─────────────────────────────────────── */
+const STEPS=['Report Header','Project Data Entry','Review & Download'];
+function renderSteps(){
+  const bar=document.getElementById('steps-bar');
+  bar.innerHTML='';
+  STEPS.forEach((label,i)=>{
+    const n=i+1;
+    const isDone=n<currentStep, isActive=n===currentStep;
+    if(i>0){const conn=document.createElement('div');conn.className='step-connector'+(isDone?' done':'');bar.appendChild(conn);}
+    const item=document.createElement('div');item.className='step-item';
+    item.innerHTML=`<div class="step-circle ${isActive?'active':isDone?'done':''}">${isDone?'✓':n}</div><span class="step-label${isActive?' active':''}">${label}</span>`;
+    bar.appendChild(item);
+  });
+}
+
+/* ── Step navigation ───────────────────────────────────────── */
+function goStep(n){
+  if(n===2 && selectedIds.length===0){alert('Please add at least one project.');return;}
+  if(n===2){renderProjectCards();}
+  if(n===3){buildReview();}
+  [1,2,3].forEach(i=>{document.getElementById('view-'+i).style.display=i===n?'block':'none';});
+  currentStep=n;
+  renderSteps();
+  window.scrollTo(0,0);
+}
+
+/* ── Site & project selection ──────────────────────────────── */
+function onSiteChange(){
+  const site=gv('hdr-site');
+  selectedIds=[];
+  projState={};
+  document.getElementById('selected-projects-list').innerHTML='';
+  const sel=document.getElementById('proj-select');
+  sel.innerHTML='<option value="">— select a project to add —</option>';
+  if(!site)return;
+  DB.filter(p=>p.site===site).forEach(p=>{
+    const o=document.createElement('option');o.value=p.id;o.textContent=`${p.id} — ${p.name}`;sel.appendChild(o);
+  });
+}
+
+function addProject(id){
+  if(!id||selectedIds.includes(id))return;
+  selectedIds.push(id);
+  projState[id]={status:'',risk:''};
+  renderSelectedList();
+  document.getElementById('proj-select').value='';
+}
+
+function removeProject(id){
+  selectedIds=selectedIds.filter(x=>x!==id);
+  delete projState[id];
+  renderSelectedList();
+}
+
+function renderSelectedList(){
+  const el=document.getElementById('selected-projects-list');
+  if(!selectedIds.length){el.innerHTML='<p style="font-size:12px;color:var(--color-text-tertiary)">No projects added yet.</p>';return;}
+  el.innerHTML=selectedIds.map(id=>{
+    const p=DB.find(x=>x.id===id);
+    return`<div style="display:flex;align-items:center;gap:10px;padding:8px 10px;background:var(--color-background-secondary);border-radius:var(--border-radius-md);margin-bottom:6px;border:0.5px solid var(--color-border-tertiary)">
+      <span style="font-size:11px;color:#C9A832;font-weight:700;min-width:72px">${p.id}</span>
+      <span style="font-size:13px;color:var(--color-text-primary);flex:1">${p.name}</span>
+      <span style="font-size:11px;color:var(--color-text-tertiary)">${p.budget?fmt(p.budget):'No budget'}</span>
+      <button onclick="removeProject('${id}')" style="background:none;border:none;color:var(--color-text-tertiary);cursor:pointer;font-size:16px;padding:2px 4px" onmouseover="this.style.color='#A32D2D'" onmouseout="this.style.color='var(--color-text-tertiary)'">×</button>
+    </div>`;
+  }).join('');
+}
+
+/* ── Render project cards for data entry ───────────────────── */
+function renderProjectCards(){
+  const container=document.getElementById('project-cards');
+  container.innerHTML='';
+  selectedIds.forEach((id,idx)=>{
+    const p=DB.find(x=>x.id===id);
+    const cid='c'+id.replace(/[^a-z0-9]/gi,'_');
+    const bv=p.budget?p.budget.toFixed(2):'';
+    const ov=parseDate(p.end);
+    const state=projState[id];
+    const div=document.createElement('div');
+    div.className='proj-card';div.id=cid;
+    div.innerHTML=`
+      <div class="proj-hdr" onclick="toggleCard('${cid}')">
+        <span class="proj-hdr-id">${p.id}</span>
+        <span class="proj-hdr-name">${p.name}</span>
+        <span class="proj-status-pill" id="${cid}-status-pill" style="background:${sBg(state.status)};color:${sC(state.status)}">${state.status||'Not set'}</span>
+        <span class="proj-pct-pill" id="${cid}-pct-pill">0%</span>
+        <span class="chevron${idx===0?' open':''}" id="chev-${cid}">▾</span>
+      </div>
+      <div class="proj-body${idx===0?' open':''}" id="body-${cid}">
+        <div class="sub-tabs">
+          <div class="sub-tab active" onclick="swTab(event,'${cid}','fin')">Financials</div>
+          <div class="sub-tab" onclick="swTab(event,'${cid}','prog')">Progress</div>
+          <div class="sub-tab" onclick="swTab(event,'${cid}','scope')">Scope</div>
+          <div class="sub-tab" onclick="swTab(event,'${cid}','chall')">Challenges</div>
+        </div>
+
+        <!-- ── FINANCIALS ── -->
+        <div class="sub-panel vis" id="${cid}-fin">
+          <div class="meta-pills">
+            <div class="meta-pill">DB budget <span>${p.budget?fmt(p.budget):'—'}</span></div>
+            <div class="meta-pill">Type <span>${p.type}</span></div>
+            ${p.end?`<div class="meta-pill">Planned end <span>${p.end}</span></div>`:''}
+          </div>
+          <div class="field-row three">
+            <div class="field">
+              <label>Approved budget (USD) <span class="autofill-badge">● auto-filled</span></label>
+              <input type="number" id="${cid}-budget" value="${bv}" placeholder="—" oninput="calcBudget('${cid}')"/>
+            </div>
+            <div class="field">
+              <label>Funds committed to date (USD)</label>
+              <input type="number" id="${cid}-committed" placeholder="0.00" oninput="calcBudget('${cid}')"/>
+            </div>
+            <div class="field">
+              <label>Actual expenditure to date (USD)</label>
+              <input type="number" id="${cid}-spent" placeholder="0.00"/>
+            </div>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label>Forecast final cost (USD)</label>
+              <input type="number" id="${cid}-forecast" placeholder="0.00" oninput="calcBudget('${cid}')"/>
+            </div>
+            <div class="field">
+              <label>Budget / variance notes</label>
+              <textarea id="${cid}-variance" placeholder="Describe cost variances, overruns or savings..."></textarea>
+            </div>
+          </div>
+          <div class="calc-strip" id="${cid}-calc"></div>
+          <div class="field" style="margin-top:8px">
+            <label>Pending commitments / outstanding POs</label>
+            <textarea id="${cid}-pending" placeholder="List outstanding POs, invoices awaiting payment..." style="min-height:54px"></textarea>
+          </div>
+        </div>
+
+        <!-- ── PROGRESS ── -->
+        <div class="sub-panel" id="${cid}-prog">
+          <div style="font-size:12px;font-weight:500;color:var(--color-text-secondary);margin-bottom:8px">Project status</div>
+          <div class="status-grid">
+            <div class="st-btn s-plan ${state.status==='Planning'?'on':''}" onclick="setStatus('${id}','${cid}',this,'Planning')"><div style="font-size:13px;margin-bottom:2px">📋</div>Planning</div>
+            <div class="st-btn s-prog ${state.status==='In Progress'?'on':''}" onclick="setStatus('${id}','${cid}',this,'In Progress')"><div style="font-size:13px;margin-bottom:2px">⚙️</div>In Progress</div>
+            <div class="st-btn s-done ${state.status==='Complete'?'on':''}" onclick="setStatus('${id}','${cid}',this,'Complete')"><div style="font-size:13px;margin-bottom:2px">✓</div>Complete</div>
+            <div class="st-btn s-hold ${state.status==='On Hold'?'on':''}" onclick="setStatus('${id}','${cid}',this,'On Hold')"><div style="font-size:13px;margin-bottom:2px">⏸</div>On Hold</div>
+          </div>
+          <div class="field">
+            <label>% physical completion</label>
+            <div class="pct-row">
+              <input type="range" id="${cid}-pct" min="0" max="100" value="0" step="5" style="flex:1" oninput="setPct('${cid}',this.value)"/>
+              <span class="pct-lbl" id="${cid}-pctlbl">0%</span>
+            </div>
+            <div class="pct-bar-wrap"><div class="pct-bar" id="${cid}-pctbar" style="width:0%"></div></div>
+          </div>
+          <div class="field-row" style="margin-top:10px">
+            <div class="field">
+              <label>Original end date <span class="autofill-badge">● auto-filled</span></label>
+              <input type="date" id="${cid}-origend" value="${ov}"/>
+            </div>
+            <div class="field">
+              <label>Revised / forecast end date</label>
+              <input type="date" id="${cid}-revend"/>
+            </div>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label>Key activities completed this week</label>
+              <textarea id="${cid}-completed" placeholder="What was achieved this week?"></textarea>
+            </div>
+            <div class="field">
+              <label>Planned activities for next week</label>
+              <textarea id="${cid}-planned" placeholder="What is scheduled for next week?"></textarea>
+            </div>
+          </div>
+          <div class="field">
+            <label>Schedule notes</label>
+            <textarea id="${cid}-schedule" placeholder="On track? Delays, acceleration — explain..."></textarea>
+          </div>
+          <div style="font-size:12px;font-weight:500;color:var(--color-text-secondary);margin-top:6px;margin-bottom:4px">Overall risk level</div>
+          <div class="risk-row">
+            <div class="rk-btn rk-lo ${state.risk==='Low'?'on':''}" onclick="setRisk('${id}','${cid}',this,'Low')">Low</div>
+            <div class="rk-btn rk-md ${state.risk==='Medium'?'on':''}" onclick="setRisk('${id}','${cid}',this,'Medium')">Medium</div>
+            <div class="rk-btn rk-hi ${state.risk==='High'?'on':''}" onclick="setRisk('${id}','${cid}',this,'High')">High</div>
+          </div>
+        </div>
+
+        <!-- ── SCOPE ── -->
+        <div class="sub-panel" id="${cid}-scope">
+          <p style="font-size:12px;color:var(--color-text-secondary);margin-bottom:12px">Log any changes to the agreed project scope this week. Reference the PCR number where applicable.</p>
+          <div id="${cid}-slist"></div>
+          <button class="add-row-btn" onclick="addScope('${cid}')">+ Add scope deviation</button>
+          <div class="field-row" style="margin-top:12px">
+            <div class="field">
+              <label>Total approved scope changes to date</label>
+              <input type="number" id="${cid}-sapproved" placeholder="0"/>
+            </div>
+            <div class="field">
+              <label>Pending PCRs awaiting approval</label>
+              <input type="number" id="${cid}-spending" placeholder="0"/>
+            </div>
+          </div>
+          <div class="field">
+            <label>Cumulative scope deviation comments</label>
+            <textarea id="${cid}-snotes" placeholder="Overall impact of scope changes on this project..."></textarea>
+          </div>
+        </div>
+
+        <!-- ── CHALLENGES ── -->
+        <div class="sub-panel" id="${cid}-chall">
+          <p style="font-size:12px;color:var(--color-text-secondary);margin-bottom:12px">Log current challenges, blockers and the mitigation or action being taken.</p>
+          <div id="${cid}-clist"></div>
+          <button class="add-row-btn" onclick="addChall('${cid}')">+ Add challenge</button>
+          <div class="field-row" style="margin-top:12px">
+            <div class="field">
+              <label>LTI / incidents this week</label>
+              <input type="number" id="${cid}-lti" placeholder="0"/>
+            </div>
+            <div class="field">
+              <label>Near misses reported</label>
+              <input type="number" id="${cid}-nm" placeholder="0"/>
+            </div>
+          </div>
+          <div class="field">
+            <label>HSE notes</label>
+            <textarea id="${cid}-hse" placeholder="HSE observations, corrective actions, compliance matters..."></textarea>
+          </div>
+        </div>
+      </div>`;
+    container.appendChild(div);
+  });
+}
+
+/* ── Card interactions ─────────────────────────────────────── */
+function toggleCard(cid){
+  const b=document.getElementById('body-'+cid);
+  const ch=document.getElementById('chev-'+cid);
+  const open=b.classList.toggle('open');
+  ch.classList.toggle('open',open);
+}
+function swTab(e,cid,tab){
+  e.stopPropagation();
+  const body=document.getElementById('body-'+cid);
+  body.querySelectorAll('.sub-tab').forEach(t=>t.classList.remove('active'));
+  e.target.classList.add('active');
+  ['fin','prog','scope','chall'].forEach(t=>{
+    const p=document.getElementById(`${cid}-${t}`);
+    if(p)p.classList.toggle('vis',t===tab);
+  });
+}
+function setStatus(id,cid,el,v){
+  el.closest('.status-grid').querySelectorAll('.st-btn').forEach(b=>b.classList.remove('on'));
+  el.classList.add('on');
+  projState[id].status=v;
+  const pill=document.getElementById(cid+'-status-pill');
+  if(pill){pill.textContent=v;pill.style.background=sBg(v);pill.style.color=sC(v);}
+}
+function setRisk(id,cid,el,v){
+  el.closest('.risk-row').querySelectorAll('.rk-btn').forEach(b=>b.classList.remove('on'));
+  el.classList.add('on');
+  projState[id].risk=v;
+}
+function setPct(cid,v){
+  document.getElementById(cid+'-pctlbl').textContent=v+'%';
+  document.getElementById(cid+'-pctbar').style.width=v+'%';
+  document.getElementById(cid+'-pct-pill').textContent=v+'%';
+}
+function calcBudget(cid){
+  const b=parseFloat(gv(cid+'-budget'))||0;
+  const c=parseFloat(gv(cid+'-committed'))||0;
+  const f=parseFloat(gv(cid+'-forecast'))||0;
+  const rem=b-c;
+  const el=document.getElementById(cid+'-calc');
+  if(b&&el){
+    el.style.display='flex';
+    el.innerHTML=`
+      <div class="calc-pill">Remaining <span style="color:${rem<0?'#A32D2D':'#C9A832'}">${fmt(rem)}</span></div>
+      <div class="calc-pill">% committed <span>${((c/b)*100).toFixed(1)}%</span></div>
+      ${f?`<div class="calc-pill">Forecast variance <span style="color:${f>b?'#A32D2D':'#27500A'}">${f>b?'+':'-'}${fmt(Math.abs(f-b))}</span></div>`:''}`;
+  }else if(el)el.style.display='none';
+}
+
+/* ── Scope items ───────────────────────────────────────────── */
+const scopeCounters={};
+function addScope(cid){
+  if(!scopeCounters[cid])scopeCounters[cid]=0;
+  scopeCounters[cid]++;
+  const sid=`${cid}-s${scopeCounters[cid]}`;
+  const div=document.createElement('div');div.className='dev-item';div.id=sid;
+  div.innerHTML=`<button class="rm-btn" onclick="document.getElementById('${sid}').remove()">×</button>
+    <div class="field-row" style="margin-bottom:8px">
+      <div class="field"><label>PCR reference</label><input type="text" id="${sid}-pcr" placeholder="e.g. PCR-001"/></div>
+      <div class="field"><label>Deviation type</label>
+        <select id="${sid}-type"><option value="">Select...</option><option>Addition to scope</option><option>Reduction in scope</option><option>Design change</option><option>Material substitution</option><option>Method change</option><option>Regulatory / compliance</option><option>Client-directed change</option></select>
+      </div>
+    </div>
+    <div class="field" style="margin-bottom:8px"><label>Description of deviation</label><textarea id="${sid}-desc" placeholder="Describe the scope change clearly..."></textarea></div>
+    <div class="field-row" style="margin-bottom:8px">
+      <div class="field"><label>Cost impact (USD)</label><input type="number" id="${sid}-cost" placeholder="0.00"/></div>
+      <div class="field"><label>Schedule impact (days)</label><input type="number" id="${sid}-days" placeholder="0"/></div>
+    </div>
+    <div class="field"><label>PCR status</label>
+      <select id="${sid}-status"><option>Pending submission</option><option>Submitted — awaiting approval</option><option>Approved</option><option>Rejected</option></select>
+    </div>`;
+  document.getElementById(cid+'-slist').appendChild(div);
+}
+
+/* ── Challenge items ───────────────────────────────────────── */
+const challCounters={};
+function addChall(cid){
+  if(!challCounters[cid])challCounters[cid]=0;
+  challCounters[cid]++;
+  const kid=`${cid}-c${challCounters[cid]}`;
+  const div=document.createElement('div');div.className='dev-item';div.id=kid;
+  div.innerHTML=`<button class="rm-btn" onclick="document.getElementById('${kid}').remove()">×</button>
+    <div class="field-row" style="margin-bottom:8px">
+      <div class="field"><label>Category</label>
+        <select id="${kid}-cat"><option value="">Select...</option><option>Resource / labour</option><option>Materials / supply chain</option><option>Equipment / plant</option><option>Design / technical</option><option>Financial / budget</option><option>Weather / site conditions</option><option>Permitting / regulatory</option><option>HSE</option><option>Other</option></select>
+      </div>
+      <div class="field"><label>Severity</label>
+        <div class="sev-row"><div class="sv-btn sv-lo" onclick="setSev(this,'${kid}')">Low</div><div class="sv-btn sv-md" onclick="setSev(this,'${kid}')">Medium</div><div class="sv-btn sv-hi" onclick="setSev(this,'${kid}')">High</div></div>
+        <input type="hidden" id="${kid}-sev" value=""/>
+      </div>
+    </div>
+    <div class="field" style="margin-bottom:8px"><label>Challenge description</label><textarea id="${kid}-desc" placeholder="Describe the challenge or blocker..."></textarea></div>
+    <div class="field"><label>Mitigation / action being taken</label><textarea id="${kid}-mit" placeholder="What is being done to address this?"></textarea></div>`;
+  document.getElementById(cid+'-clist').appendChild(div);
+}
+function setSev(el,kid){
+  el.closest('.sev-row').querySelectorAll('.sv-btn').forEach(b=>b.classList.remove('on'));
+  el.classList.add('on');
+  const v=el.classList.contains('sv-hi')?'High':el.classList.contains('sv-md')?'Medium':'Low';
+  document.getElementById(kid+'-sev').value=v;
+}
+
+/* ── Collect all data for a project ────────────────────────── */
+function collectProject(id){
+  const p=DB.find(x=>x.id===id);
+  const cid='c'+id.replace(/[^a-z0-9]/gi,'_');
+  const scopes=Array.from(document.querySelectorAll(`#${cid}-slist .dev-item`)).map(el=>{
+    const i=el.id;
+    return{pcr:gv(i+'-pcr'),type:gv(i+'-type'),desc:gv(i+'-desc'),cost:gv(i+'-cost'),days:gv(i+'-days'),status:gv(i+'-status')};
+  });
+  const challs=Array.from(document.querySelectorAll(`#${cid}-clist .dev-item`)).map(el=>{
+    const i=el.id;
+    return{cat:gv(i+'-cat'),sev:gv(i+'-sev'),desc:gv(i+'-desc'),mit:gv(i+'-mit')};
+  });
+  return{
+    db:p, id, cid,
+    status:projState[id]?.status||'',
+    risk:projState[id]?.risk||'',
+    budget:gv(cid+'-budget'), committed:gv(cid+'-committed'),
+    spent:gv(cid+'-spent'), forecast:gv(cid+'-forecast'),
+    variance:gv(cid+'-variance'), pending:gv(cid+'-pending'),
+    pct:gv(cid+'-pct')||'0',
+    origend:gv(cid+'-origend'), revend:gv(cid+'-revend'),
+    completed:gv(cid+'-completed'), planned:gv(cid+'-planned'),
+    schedule:gv(cid+'-schedule'),
+    sapproved:gv(cid+'-sapproved')||'0',
+    spending:gv(cid+'-spending')||'0',
+    snotes:gv(cid+'-snotes'),
+    lti:gv(cid+'-lti')||'0', nm:gv(cid+'-nm')||'0',
+    hse:gv(cid+'-hse'),
+    scopes, challs
+  };
+}
+
+/* ── Build review ──────────────────────────────────────────── */
+function buildReview(){
+  const all=selectedIds.map(id=>collectProject(id));
+  const site=gv('hdr-site')||'—';
+  const manager=gv('hdr-manager')||'—';
+  const dateStr=fmtDate(gv('hdr-date'));
+  const tBudget=all.reduce((s,d)=>s+(parseFloat(d.budget)||0),0);
+  const tCommitted=all.reduce((s,d)=>s+(parseFloat(d.committed)||0),0);
+  const tSpent=all.reduce((s,d)=>s+(parseFloat(d.spent)||0),0);
+  const tScopes=all.reduce((s,d)=>s+d.scopes.length,0);
+  const tChalls=all.reduce((s,d)=>s+d.challs.length,0);
+  const tRem=tBudget-tCommitted;
+
+  document.getElementById('portfolio-summary').innerHTML=`
+    <div class="sum-card"><div class="sl">Site</div><div class="sv gold">${site}</div></div>
+    <div class="sum-card"><div class="sl">Projects</div><div class="sv">${all.length}</div></div>
+    <div class="sum-card"><div class="sl">Total budget</div><div class="sv">${fmt(tBudget)}</div></div>
+    <div class="sum-card"><div class="sl">Total committed</div><div class="sv">${fmt(tCommitted)}</div></div>
+    <div class="sum-card"><div class="sl">Budget remaining</div><div class="sv" style="${tRem<0?'color:#A32D2D':''}">${fmt(tRem)}</div></div>
+    <div class="sum-card"><div class="sl">Total expenditure</div><div class="sv">${fmt(tSpent)}</div></div>
+    <div class="sum-card"><div class="sl">Scope deviations</div><div class="sv">${tScopes}</div></div>
+    <div class="sum-card"><div class="sl">Active challenges</div><div class="sv">${tChalls}</div></div>`;
+
+  document.getElementById('report-preview').innerHTML=all.map(d=>buildPreviewBlock(d)).join('');
+}
+
+function buildPreviewBlock(d){
+  const rem=(parseFloat(d.budget)||0)-(parseFloat(d.committed)||0);
+  const scopeItems=d.scopes.length
+    ?d.scopes.map(s=>`<div class="rp-item"><div style="display:flex;gap:6px;align-items:center;margin-bottom:3px">${s.pcr?`<strong style="color:var(--color-text-primary)">${s.pcr}</strong>`:''}<span style="font-size:11px;color:var(--color-text-tertiary)">${s.type||''}</span><span style="font-size:10px;padding:1px 6px;border-radius:10px;background:${s.status==='Approved'?'#EAF3DE':s.status==='Rejected'?'#FCEBEB':'#FAEEDA'};color:${s.status==='Approved'?'#27500A':s.status==='Rejected'?'#791F1F':'#633806'}">${s.status||''}</span></div><div style="color:var(--color-text-secondary);font-size:12px">${s.desc||''}</div>${s.cost||s.days?`<div style="font-size:11px;color:var(--color-text-tertiary);margin-top:2px">${s.cost?'Cost: '+fmt(s.cost):''}${s.cost&&s.days?' · ':''}${s.days?'Days: '+s.days:''}</div>`:''}</div>`).join('')
+    :'<div style="font-size:12px;color:var(--color-text-tertiary);font-style:italic;padding:2px 0">No deviations logged.</div>';
+  const challItems=d.challs.length
+    ?d.challs.map(c=>`<div class="rp-item"><div style="display:flex;gap:6px;align-items:center;margin-bottom:3px"><span class="badge" style="background:${rBg(c.sev)};color:${rC(c.sev)}">${c.sev||'—'}</span><span style="font-size:12px;font-weight:500;color:var(--color-text-primary)">${c.cat||'—'}</span></div><div style="color:var(--color-text-secondary);font-size:12px">${c.desc||''}</div>${c.mit?`<div style="font-size:11px;color:var(--color-text-tertiary);margin-top:3px"><em>Action:</em> ${c.mit}</div>`:''}</div>`).join('')
+    :'<div style="font-size:12px;color:var(--color-text-tertiary);font-style:italic;padding:2px 0">No challenges logged.</div>';
+
+  return`<div class="rp-proj">
+    <div class="rp-proj-hdr">
+      <span class="ri">${d.db.id}</span>
+      <span class="rn">${d.db.name}</span>
+      ${d.status?`<span class="badge" style="background:${sBg(d.status)};color:${sC(d.status)}">${d.status}</span>`:''}
+      ${d.risk?`<span class="badge" style="background:${rBg(d.risk)};color:${rC(d.risk)}">${d.risk} risk</span>`:''}
+      <span style="font-size:14px;font-weight:700;color:#C9A832">${d.pct}%</span>
+    </div>
+
+    <div class="rp-sec-hdr">Financials</div>
+    <div class="rp-sec-body">
+      <div class="rp-row"><span>Approved budget</span><span>${fmt(d.budget)}</span></div>
+      <div class="rp-row"><span>Funds committed to date</span><span>${fmt(d.committed)}</span></div>
+      <div class="rp-row"><span>Actual expenditure</span><span>${fmt(d.spent)}</span></div>
+      <div class="rp-row"><span>Budget remaining</span><span style="${rem<0?'color:#A32D2D':''}">${fmt(rem)}</span></div>
+      <div class="rp-row"><span>Forecast final cost</span><span>${fmt(d.forecast)}</span></div>
+      ${d.variance?`<div class="rp-note">${d.variance}</div>`:''}
+      ${d.pending?`<div class="rp-note" style="margin-top:4px"><strong>Pending:</strong> ${d.pending}</div>`:''}
+    </div>
+
+    <div class="rp-sec-hdr">Progress</div>
+    <div class="rp-sec-body">
+      <div class="rp-row"><span>Physical completion</span><span>${d.pct}%</span></div>
+      <div class="rp-row"><span>Original end date</span><span>${fmtDate(d.origend)}</span></div>
+      <div class="rp-row"><span>Forecast end date</span><span>${fmtDate(d.revend)}</span></div>
+      ${d.completed?`<div class="rp-note" style="margin-top:6px"><strong>This week:</strong> ${d.completed}</div>`:''}
+      ${d.planned?`<div class="rp-note" style="margin-top:4px"><strong>Next week:</strong> ${d.planned}</div>`:''}
+      ${d.schedule?`<div class="rp-note" style="margin-top:4px"><strong>Schedule:</strong> ${d.schedule}</div>`:''}
+    </div>
+
+    <div class="rp-sec-hdr">Scope deviations — Approved: ${d.sapproved} | Pending PCRs: ${d.spending}</div>
+    <div class="rp-sec-body">${scopeItems}${d.snotes?`<div class="rp-note" style="margin-top:6px">${d.snotes}</div>`:''}</div>
+
+    <div class="rp-sec-hdr">Challenges &amp; mitigations — LTI: ${d.lti} | Near misses: ${d.nm}</div>
+    <div class="rp-sec-body">${challItems}${d.hse?`<div class="rp-note" style="margin-top:6px"><strong>HSE:</strong> ${d.hse}</div>`:''}</div>
+  </div>`;
+}
+
+/* ── PDF export ────────────────────────────────────────────── */
+function exportPDF(){
+  const all=selectedIds.map(id=>collectProject(id));
+  const site=gv('hdr-site')||'—';
+  const manager=gv('hdr-manager')||'—';
+  const dateStr=fmtDate(gv('hdr-date'));
+  const tBudget=all.reduce((s,d)=>s+(parseFloat(d.budget)||0),0);
+  const tCommitted=all.reduce((s,d)=>s+(parseFloat(d.committed)||0),0);
+  const tSpent=all.reduce((s,d)=>s+(parseFloat(d.spent)||0),0);
+  const tRem=tBudget-tCommitted;
+
+  const coverTable=all.map(d=>`<tr>
+    <td style="color:#A07A00;font-weight:700">${d.db.id}</td>
+    <td>${d.db.name}</td>
+    <td>${d.status?`<span class="bdg" style="background:${sBg(d.status)};color:${sC(d.status)}">${d.status}</span>`:'—'}</td>
+    <td style="text-align:center;font-weight:700">${d.pct}%</td>
+    <td style="text-align:right">${fmt(d.budget)}</td>
+    <td style="text-align:right">${fmt(d.committed)}</td>
+    <td style="text-align:right;${((parseFloat(d.budget)||0)-(parseFloat(d.committed)||0))<0?'color:#A32D2D;font-weight:700':''}">${fmt((parseFloat(d.budget)||0)-(parseFloat(d.committed)||0))}</td>
+    <td>${d.risk?`<span class="bdg" style="background:${rBg(d.risk)};color:${rC(d.risk)}">${d.risk}</span>`:'—'}</td>
+  </tr>`).join('');
+
+  const sections=all.map(d=>buildPdfSection(d)).join('<div style="page-break-before:always"></div>');
+
+  const html=`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Site Report — ${site} — ${dateStr}</title>
+<style>
+@page{size:A4;margin:16mm 14mm 16mm 14mm}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;font-size:9pt;color:#1A1A1A}
+.cover{text-align:center;padding:48px 0 28px}
+.cg{width:56px;height:4px;background:#C9A832;margin:0 auto 18px}
+.co{font-size:8.5pt;font-weight:500;color:#888;letter-spacing:.12em;text-transform:uppercase;margin-bottom:12px}
+.ct{font-size:20pt;font-weight:700;margin-bottom:6px}
+.cs{font-size:13pt;font-weight:400;color:#3D3D3D;margin-bottom:20px}
+.cl{border-top:2px solid #C9A832;margin:0 auto 20px;width:50%}
+.cm{display:flex;justify-content:center;gap:36px;margin-bottom:20px}
+.cmb .cml{font-size:8pt;color:#888;margin-bottom:3px}
+.cmb .cmv{font-size:11pt;font-weight:700}
+.cmb .cmv.gold{color:#C9A832}
+.sb-row{display:flex;gap:10px;margin-bottom:16px}
+.sb{flex:1;border:1px solid #e0e0e0;border-radius:5px;padding:10px;text-align:center}
+.sb .sbl{font-size:7.5pt;color:#888;margin-bottom:4px}
+.sb .sbv{font-size:12pt;font-weight:700}
+.ph{background:#1A1A1A;padding:8px 12px;display:flex;justify-content:space-between;align-items:center;border-left:4px solid #C9A832;margin-bottom:0}
+.ph-id{color:#C9A832;font-size:10pt;font-weight:700;margin-right:10px}
+.ph-nm{color:#fff;font-size:11pt;font-weight:700}
+.sl{background:#3D3D3D;color:#C9A832;font-size:8pt;font-weight:700;padding:4px 10px;border-left:3px solid #C9A832;letter-spacing:.06em;text-transform:uppercase}
+.sb2{padding:7px 10px;border:0.5px solid #e8e8e8;border-top:none;margin-bottom:0}
+table{width:100%;border-collapse:collapse;font-size:8.5pt}
+td,th{padding:4px 6px;border:0.5px solid #ddd;vertical-align:top}
+th{background:#1A1A1A;color:#fff;font-weight:600;font-size:8pt;text-align:left}
+tr:nth-child(even) td{background:#F7F4EC}
+.kv2 td:first-child,.kv2 td:nth-child(3){background:#F2F2F2;font-weight:600;color:#3D3D3D;width:20%}
+.nb{background:#FDF6DC;border-left:3px solid #C9A832;padding:5px 8px;font-size:8.5pt;color:#3D3D3D;margin-top:4px;white-space:pre-wrap;word-wrap:break-word}
+.bdg{display:inline-block;padding:1px 7px;border-radius:10px;font-size:8pt;font-weight:600}
+.proj-block{margin-bottom:10px}
+.mhdr{border-bottom:3px solid #C9A832;padding-bottom:8px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:flex-end}
+.mhdr h1{font-size:12pt;font-weight:700}
+.mhdr .meta{font-size:8pt;color:#6B6B6B;text-align:right;line-height:1.7}
+.footer{border-top:2px solid #C9A832;margin-top:14px;padding-top:5px;font-size:7.5pt;color:#888;text-align:center}
+</style></head><body>
+<div class="cover">
+  <div class="cg"></div>
+  <div class="co">Magaya Mining</div>
+  <div class="ct">Site Project Report</div>
+  <div class="cs">${site}</div>
+  <div class="cl"></div>
+  <div class="cm">
+    <div class="cmb"><div class="cml">Week ending</div><div class="cmv">${dateStr}</div></div>
+    <div class="cmb"><div class="cml">Projects</div><div class="cmv gold">${all.length}</div></div>
+    <div class="cmb"><div class="cml">Project manager</div><div class="cmv">${manager}</div></div>
+  </div>
+  <div class="sb-row">
+    <div class="sb"><div class="sbl">Total approved budget</div><div class="sbv" style="color:#C9A832">${fmt(tBudget)}</div></div>
+    <div class="sb"><div class="sbl">Total committed</div><div class="sbv">${fmt(tCommitted)}</div></div>
+    <div class="sb"><div class="sbl">Total expenditure</div><div class="sbv">${fmt(tSpent)}</div></div>
+    <div class="sb"><div class="sbl">Budget remaining</div><div class="sbv" style="${tRem<0?'color:#A32D2D':''}">${fmt(tRem)}</div></div>
+  </div>
+  <table><thead><tr><th>ID</th><th>Project Name</th><th>Status</th><th style="text-align:center">Complete</th><th style="text-align:right">Budget</th><th style="text-align:right">Committed</th><th style="text-align:right">Remaining</th><th>Risk</th></tr></thead>
+  <tbody>${coverTable}</tbody></table>
+</div>
+<div style="page-break-before:always"></div>
+<div class="mhdr">
+  <h1>Detailed Project Reports — ${site}</h1>
+  <div class="meta">${dateStr} · ${manager} · Magaya Mining</div>
+</div>
+${sections}
+<div class="footer">Magaya Mining — Confidential Project Report · ${site} · ${dateStr}</div>
+</body></html>`;
+
+  const win=window.open(URL.createObjectURL(new Blob([html],{type:'text/html'})),'_blank');
+  if(win)setTimeout(()=>win.print(),900);
+}
+
+function buildPdfSection(d){
+  const rem=(parseFloat(d.budget)||0)-(parseFloat(d.committed)||0);
+  const scopeRows=d.scopes.length
+    ?d.scopes.map(s=>`<tr><td style="color:#A07A00;font-weight:700">${s.pcr||'—'}</td><td>${s.type||'—'}</td><td>${s.desc||'—'}</td><td>${s.cost?fmt(s.cost):'—'}</td><td style="text-align:center">${s.days||'—'}</td><td><span class="bdg" style="background:${s.status==='Approved'?'#EAF3DE':s.status==='Rejected'?'#FCEBEB':'#FAEEDA'};color:${s.status==='Approved'?'#27500A':s.status==='Rejected'?'#791F1F':'#633806'}">${s.status||'—'}</span></td></tr>`).join('')
+    :'<tr><td colspan="6" style="color:#888;font-style:italic;text-align:center">No scope deviations logged this week</td></tr>';
+  const challRows=d.challs.length
+    ?d.challs.map(c=>`<tr><td>${c.cat||'—'}</td><td style="text-align:center"><span class="bdg" style="background:${rBg(c.sev)};color:${rC(c.sev)};font-weight:700">${c.sev||'—'}</span></td><td>${c.desc||'—'}</td><td>${c.mit||'—'}</td></tr>`).join('')
+    :'<tr><td colspan="4" style="color:#888;font-style:italic;text-align:center">No challenges logged this week</td></tr>';
+
+  return`<div class="proj-block">
+    <div class="ph">
+      <div><span class="ph-id">${d.db.id}</span><span class="ph-nm">${d.db.name}</span></div>
+      <div style="display:flex;align-items:center;gap:8px">
+        ${d.status?`<span class="bdg" style="background:${sBg(d.status)};color:${sC(d.status)}">${d.status}</span>`:''}
+        ${d.risk?`<span class="bdg" style="background:${rBg(d.risk)};color:${rC(d.risk)}">${d.risk} Risk</span>`:''}
+        <span style="font-size:14pt;font-weight:700;color:#C9A832">${d.pct}%</span>
+      </div>
+    </div>
+
+    <div class="sl">Financials</div>
+    <div class="sb2">
+      <table class="kv2" style="margin-bottom:0">
+        <tr><td>Approved budget</td><td>${fmt(d.budget)}</td><td>Committed to date</td><td>${fmt(d.committed)}</td></tr>
+        <tr><td>Actual expenditure</td><td>${fmt(d.spent)}</td><td>Budget remaining</td><td style="${rem<0?'color:#A32D2D;font-weight:700':''}">${fmt(rem)}</td></tr>
+        <tr><td>Forecast final cost</td><td>${fmt(d.forecast)}</td><td></td><td></td></tr>
+      </table>
+      ${d.variance?`<div class="nb">${d.variance}</div>`:''}
+      ${d.pending?`<div class="nb" style="margin-top:4px"><strong>Pending commitments:</strong> ${d.pending}</div>`:''}
+    </div>
+
+    <div class="sl">Progress</div>
+    <div class="sb2">
+      <table class="kv2" style="margin-bottom:6px">
+        <tr><td>Physical completion</td><td><strong>${d.pct}%</strong></td><td>Risk level</td><td>${d.risk?`<span class="bdg" style="background:${rBg(d.risk)};color:${rC(d.risk)}">${d.risk}</span>`:'—'}</td></tr>
+        <tr><td>Original end date</td><td>${fmtDate(d.origend)}</td><td>Forecast end date</td><td>${fmtDate(d.revend)}</td></tr>
+      </table>
+      ${d.completed?`<div class="nb"><strong>This week:</strong> ${d.completed}</div>`:''}
+      ${d.planned?`<div class="nb" style="margin-top:4px"><strong>Next week:</strong> ${d.planned}</div>`:''}
+      ${d.schedule?`<div class="nb" style="margin-top:4px"><strong>Schedule notes:</strong> ${d.schedule}</div>`:''}
+    </div>
+
+    <div class="sl">Scope deviations — Approved: ${d.sapproved} · Pending PCRs: ${d.spending}</div>
+    <div class="sb2">
+      <table><thead><tr><th>PCR Ref</th><th>Type</th><th>Description</th><th>Cost Impact</th><th>Days</th><th>Status</th></tr></thead>
+      <tbody>${scopeRows}</tbody></table>
+      ${d.snotes?`<div class="nb" style="margin-top:4px">${d.snotes}</div>`:''}
+    </div>
+
+    <div class="sl">Challenges &amp; mitigations — LTI / Incidents: ${d.lti} · Near misses: ${d.nm}</div>
+    <div class="sb2">
+      <table><thead><tr><th>Category</th><th>Severity</th><th>Challenge</th><th>Mitigation / Action</th></tr></thead>
+      <tbody>${challRows}</tbody></table>
+      ${d.hse?`<div class="nb" style="margin-top:4px"><strong>HSE notes:</strong> ${d.hse}</div>`:''}
+    </div>
+  </div>`;
+}
+
+function askNarrative(){
+  const all=selectedIds.map(id=>collectProject(id));
+  const site=gv('hdr-site')||'—';
+  const summary=all.map(d=>`• ${d.db.id} (${d.db.name}): ${d.pct}% complete, ${d.status||'status unknown'}, ${d.risk||'risk unknown'}, budget ${fmt(d.budget)}, committed ${fmt(d.committed)}, ${d.scopes.length} scope deviation(s), ${d.challs.length} challenge(s)`).join('\n');
+  sendPrompt(`Write an executive summary narrative for a weekly site project report — Magaya Mining, ${site} site, ${all.length} project(s):\n\n${summary}\n\nWrite professionally for senior management. Highlight overall site progress, financial position, key risks and recommended escalations.`);
+}
+
+init();
+</script>
